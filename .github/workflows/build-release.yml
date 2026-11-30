@@ -101,7 +101,22 @@ jobs:
           $content = Get-Content source/CHANGELOG.md -Raw
           $match = [regex]::Match($content, "(?ms)^## \[$([regex]::Escape($version))\].*?(?=^## \[|\z)")
           $notes = if ($match.Success) { ($match.Value -replace "(?m)^## \[[^\]]+\][^\r\n]*\r?\n", "").Trim() } else { "" }
-          $lines = @($notes)
+          # Verification lives only on the GitHub release page: the Discord bot and the in-app updater drop this section.
+          $vt = "${{ steps.vt.outputs.uploaded }}" -eq "true"
+          $lines = @($notes, "", "## Verify your download", "", "| File | SHA-256 | VirusTotal |", "|---|---|---|")
+          foreach ($file in Get-ChildItem source/dist/*.exe) {
+            $hash = (Get-FileHash $file.FullName -Algorithm SHA256).Hash.ToLower()
+            $report = if ($vt) { "[report](https://www.virustotal.com/gui/file/$hash)" } else { "—" }
+            $lines += "| ``$($file.Name)`` | ``$hash`` | $report |"
+          }
+          $lines += ""
+          $lines += "Built by GitHub Actions from the tagged source, with a signed build-provenance attestation. Check a download with the [GitHub CLI](https://cli.github.com/):"
+          $lines += ""
+          $lines += '```'
+          $lines += "gh attestation verify MopsinoAccountManager-Setup-$version.exe --repo kildreyn/mopsino-account-manager"
+          $lines += '```'
+          $lines += ""
+          $lines += "What Mopsino stores and sends: [PRIVACY.md](https://github.com/kildreyn/mopsino-account-manager/blob/main/PRIVACY.md)"
           Set-Content -Path release-notes.md -Value ($lines -join "`n") -Encoding utf8
           Get-Content release-notes.md
 
