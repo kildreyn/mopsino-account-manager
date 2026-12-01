@@ -51,6 +51,29 @@ jobs:
           cache: npm
           cache-dependency-path: source/package-lock.json
 
+      - name: Prepare release description
+        shell: pwsh
+        run: |
+          $version = "${{ steps.meta.outputs.version }}"
+          $content = Get-Content source/CHANGELOG.md -Raw
+          $match = [regex]::Match($content, "(?ms)^## \[$([regex]::Escape($version))\].*?(?=^## \[|\z)")
+          $notes = if ($match.Success) { ($match.Value -replace "(?m)^## \[[^\]]+\][^\r\n]*\r?\n", "").Trim() } else { "" }
+          if ([string]::IsNullOrWhiteSpace($notes)) { throw "Missing changelog entry for $version" }
+          Set-Content changelog-notes.md $notes -Encoding utf8
+
+      - name: Stage release with description
+        if: steps.meta.outputs.publish == 'true'
+        shell: bash
+        env:
+          GH_TOKEN: ${{ github.token }}
+          TAG: v${{ steps.meta.outputs.version }}
+        run: |
+          if gh release view "$TAG" --repo "$GITHUB_REPOSITORY" >/dev/null 2>&1; then
+            gh release edit "$TAG" --repo "$GITHUB_REPOSITORY" --notes-file changelog-notes.md
+          else
+            gh release create "$TAG" --repo "$GITHUB_REPOSITORY" --target "$GITHUB_SHA" --draft --title "${TAG#v}" --notes-file changelog-notes.md
+          fi
+
       - name: Install and check
         working-directory: source
         run: |
@@ -98,9 +121,7 @@ jobs:
         shell: pwsh
         run: |
           $version = "${{ steps.meta.outputs.version }}"
-          $content = Get-Content source/CHANGELOG.md -Raw
-          $match = [regex]::Match($content, "(?ms)^## \[$([regex]::Escape($version))\].*?(?=^## \[|\z)")
-          $notes = if ($match.Success) { ($match.Value -replace "(?m)^## \[[^\]]+\][^\r\n]*\r?\n", "").Trim() } else { "" }
+          $notes = Get-Content changelog-notes.md -Raw
           # Verification lives only on the GitHub release page: the Discord bot and the in-app updater drop this section.
           $vt = "${{ steps.vt.outputs.uploaded }}" -eq "true"
           $lines = @($notes, "", "## Verify your download", "", "| File | SHA-256 | VirusTotal |", "|---|---|---|")
@@ -124,7 +145,7 @@ jobs:
         if: steps.meta.outputs.publish == 'true'
         env:
           GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
-        run: gh release edit "v${{ steps.meta.outputs.version }}" --repo ${{ github.repository }} --notes-file release-notes.md
+        run: gh release edit "v${{ steps.meta.outputs.version }}" --repo ${{ github.repository }} --notes-file release-notes.md --draft=false
 
       - name: Keep dry-run output
         if: steps.meta.outputs.publish != 'true'
