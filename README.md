@@ -2,11 +2,12 @@
 
 # 🐶 Mopsino Account Manager
 
-**Roblox multi-account manager, tracker and automation toolkit for Windows.**
+**Roblox multi-account manager, tracker and automation toolkit for Windows and Linux.**
 
 [![Release](https://img.shields.io/github/v/release/kildreyn/mopsino-account-manager?style=flat-square&label=release&color=ef4444)](https://github.com/kildreyn/mopsino-account-manager/releases/latest)
 [![Downloads](https://img.shields.io/github/downloads/kildreyn/mopsino-account-manager/total?style=flat-square&label=downloads&color=22c55e)](https://github.com/kildreyn/mopsino-account-manager/releases)
 [![Windows](https://img.shields.io/badge/OS-Windows-0078D4?style=flat-square&logo=windows11&logoColor=white)](https://github.com/kildreyn/mopsino-account-manager/releases/latest)
+[![Linux](https://img.shields.io/badge/OS-Linux-FCC624?style=flat-square&logo=linux&logoColor=black)](#linux)
 [![Auto Update](https://img.shields.io/badge/updates-automatic-8b5cf6?style=flat-square)](https://github.com/kildreyn/mopsino-account-manager/releases)
 
 <p align="center">
@@ -56,6 +57,26 @@ It combines account launching, multi-instance support, account status monitoring
 2. Download `MopsinoAccountManager-Setup-x.x.x.exe`.
 3. Run the installer.
 4. Launch **Mopsino Account Manager** from the desktop or Start Menu.
+
+## Linux
+
+On Linux, Mopsino starts Roblox through [Sober](https://sober.vinegarhq.org) (Flatpak). Every account gets its own profile and its own network sandbox, so several accounts run at once. Wine does not work: Roblox's anti-cheat blocks the Windows client under Wine.
+
+**Arch Linux, Manjaro, EndeavourOS, CachyOS** — add the Mopsino repository once:
+
+```bash
+printf '\n[mopsino]\nSigLevel = Optional TrustAll\nServer = https://github.com/kildreyn/mopsino-account-manager/releases/latest/download\n' | sudo tee -a /etc/pacman.conf
+```
+
+Then install, and update later with `sudo pacman -Syu`:
+
+```bash
+sudo pacman -Sy mopsino
+```
+
+Mopsino appears in the applications menu. Then: **Settings → Roblox → Linux runtime → Install Sober**, open Sober once so it downloads Roblox, and launch your accounts from Mopsino.
+
+**Other distributions** — download `Mopsino-x.x.x-x86_64.AppImage` from the latest release, `chmod +x` it and run it. Install `flatpak` and `passt` (for `pasta`) from your package manager. The AppImage updates itself.
 
 ### Updates
 

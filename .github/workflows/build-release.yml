@@ -1,7 +1,7 @@
 name: Build, attest & publish release
 
 # Builds Mopsino on GitHub's own runners from the tagged source and publishes the
-# installer here with a signed build-provenance attestation. Anyone can check that a
+# Windows installer, the Linux AppImage and the [mopsino] pacman repository here with a signed build-provenance attestation. Anyone can check that a
 # downloaded exe was built by this workflow:
 #   gh attestation verify MopsinoAccountManager-Setup-X.Y.Z.exe --repo kildreyn/mopsino-account-manager
 #
@@ -21,6 +21,9 @@ jobs:
     if: github.event.ref_type == 'branch' && (startsWith(github.event.ref, 'build/v') || startsWith(github.event.ref, 'build-test/v'))
     runs-on: windows-latest
     timeout-minutes: 40
+    outputs:
+      version: ${{ steps.meta.outputs.version }}
+      publish: ${{ steps.meta.outputs.publish }}
     steps:
       - name: Read version
         id: meta
@@ -164,3 +167,67 @@ jobs:
           REF: ${{ github.event.ref }}
         shell: bash
         run: gh api -X DELETE "repos/${{ github.repository }}/git/refs/heads/$REF"
+
+  linux:
+    needs: build
+    runs-on: ubuntu-latest
+    timeout-minutes: 40
+    env:
+      VERSION: ${{ needs.build.outputs.version }}
+      PUBLISH: ${{ needs.build.outputs.publish }}
+    steps:
+      - name: Checkout tagged source
+        uses: actions/checkout@v4
+        with:
+          repository: kildreyn/mopsino-source
+          ref: v${{ needs.build.outputs.version }}
+          token: ${{ secrets.RELEASES_TOKEN }}
+          path: source
+
+      - name: Setup Node.js
+        uses: actions/setup-node@v4
+        with:
+          node-version: 20
+          cache: npm
+          cache-dependency-path: source/package-lock.json
+
+      - name: Install and check
+        working-directory: source
+        run: |
+          npm version "$VERSION" --no-git-tag-version --allow-same-version
+          npm ci
+          npx tsc --noEmit
+          npm test
+
+      - name: Build AppImage and app folder
+        working-directory: source
+        run: npx electron-vite build && npx electron-builder --linux AppImage dir --publish never
+
+      - name: Build pacman package and repository
+        working-directory: source
+        run: packaging/arch/build.sh "$VERSION" "$GITHUB_WORKSPACE/linux-out"
+
+      - name: Collect Linux files
+        run: cp source/dist/*.AppImage source/dist/latest-linux.yml linux-out/ && ls -l linux-out
+
+      - name: Attest build provenance
+        uses: actions/attest-build-provenance@v2
+        with:
+          subject-path: |
+            linux-out/*.AppImage
+            linux-out/*.pkg.tar.zst
+
+      # pacman reads the repository from releases/latest/download (mopsino.db, the package, ...).
+      - name: Upload to the release
+        if: env.PUBLISH == 'true'
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: gh release upload "v$VERSION" linux-out/* --repo "$GITHUB_REPOSITORY" --clobber
+
+      - name: Keep dry-run output
+        if: env.PUBLISH != 'true'
+        uses: actions/upload-artifact@v4
+        with:
+          name: dry-run-linux-${{ needs.build.outputs.version }}
+          path: linux-out/*
+          retention-days: 3
