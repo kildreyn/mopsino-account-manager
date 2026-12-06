@@ -1,5 +1,7 @@
 <div align="center">
 
+<img src="docs/banner.gif" alt="Mopsino Account Manager" width="100%">
+
 # 🐶 Mopsino Account Manager
 
 **Roblox multi-account manager, tracker and automation toolkit for Windows and Linux.**
@@ -33,23 +35,52 @@
 
 ## Mopsino Account Manager
 
-Mopsino Account Manager is a Windows desktop application for managing multiple Roblox accounts from one place.
+Mopsino Account Manager is a desktop application for Windows and Linux that runs many Roblox accounts from one place.
 
-It combines account launching, multi-instance support, account status monitoring, automatic reconnect, script/webhook tracking, farm analytics, drop history, customization and in-app updates in one interface.
+It combines multi-account launching, a 24/7 farm that brings accounts back into the game by itself, a tracker fed by script webhooks or by Roblox's own log, resource control, Discord control from your phone and in-app updates.
 
-### Main features
+### Accounts
 
-- **Multi-account launcher** — launch several Roblox accounts with configurable delay.
-- **Multi-instance support** — built into Mopsino; no separate MultiRoblox executable is required.
-- **Account Status** — view Roblox online / in-game status without PRO.
-- **Account Tracker** — PRO tracker for script webhook data, farm statistics, safety state and drops.
-- **Auto-Reconnect** — automatically reconnect tracked accounts after a disconnect/crash.
-- **Webhook Tracker** — local endpoint for supported scripts with optional Discord forwarding.
-- **Drop tracking** — rarity priority, account attribution, highlighted rare drops and session/history views.
-- **Compact Roblox window** — resize launched Roblox windows to a compact 800×600 layout.
-- **Customization** — themes, custom backgrounds and interface colors.
-- **Automatic updates** — Mopsino checks, downloads and installs new versions from GitHub Releases.
-- **Private device/license handling** — sensitive identifiers stay outside the renderer where possible.
+- **All accounts in one window** — cards, compact rows or groups; search by name or ID; online / in game / needs login / banned.
+- **Import** — Roblox cookies or a `username:password` list; Mopsino signs in one by one with the fields filled in.
+- **Account checker** — session, Robux, Premium, account age and friends, with sorting and a Robux total.
+- **Copy look** — put one account's outfit, body colours and scales on the selected accounts.
+- **Program password** — asked on start and after "Lock now".
+
+### Launching
+
+- **Multi-launch** — many accounts into a game, a VIP server or the emptiest server; multi-instance is built in.
+- **Groups with their own game** — a group remembers its game and launch profile; "Launch group" starts it in one click.
+- **Launch profiles** — delay, FPS, RAM limit, CPU priority and CPU cores per client.
+- **Windows and anti-AFK** — windows stacked in columns, account name in the title, anti-AFK so nobody is kicked after 20 minutes.
+
+### Performance
+
+- **FPS 5–360 and graphics level** — the cap is held until every new client has read it, so even 10 FPS works.
+- **Memory Lab** — presets (Max alts, Balanced), a CPU limit for background clients, automatic RAM cleanup and a RAM chart.
+- **Cleanup** — frozen windows, ghost processes and leftover crash handlers are closed automatically.
+- **Roblox version manager** — current, upcoming and previous builds (RDD built in).
+
+### 24/7 farm (PRO)
+
+- **Auto-Reconnect** — after a disconnect, error 256/277, a frozen window or an endless loading screen, back to the same server.
+- **Watcher rules and custom errors** — choose what happens on a disconnect, a leave, a freeze or an error text from the log; accounts that rejoin too often are quarantined.
+- **Farm watchdog** — restart when a script goes silent or RAM stays high; rotate accounts when one reaches the farm goal.
+- **Schedules** — start and stop at set times, then sleep or shut down the PC.
+
+### Tracker (PRO)
+
+- **Script tracker** — local webhook for farm scripts (Tekkit and others): gems, gold, levels, drops and ban status per account.
+- **Tracker without a script** — every game your accounts play gets a folder built from the Roblox log: time in game, sessions, disconnects, who is in game now.
+- **Log events** — pick a line the game writes to the log, name it, count it per account and get notified.
+- **Discord** — rare drop cards, pings by rarity, a daily summary, and `/farm` / `/tracker` to start groups, restart accounts and screenshot any window from your phone.
+
+### Also
+
+- **Linux** — Roblox through Sober, several accounts at once, installed with pacman or as an AppImage.
+- **16 themes** — plain and animated, custom background and colours, the Mopsik pug theme and a floating menu.
+- **Discord status** — "Mopsino · In game: N accounts" on your profile.
+- **Automatic updates** — new versions download and install from GitHub Releases.
 
 ## Installation
 
@@ -86,7 +117,7 @@ You normally do **not** need to download every new version manually.
 
 ## Tracker webhook
 
-For scripts that support a custom webhook URL, use the local Mopsino receiver:
+No script? The tracker also builds a folder for every game from the Roblox log by itself. For scripts that support a custom webhook URL, use the local Mopsino receiver:
 
 ```text
 http://localhost:3217/mopsino
